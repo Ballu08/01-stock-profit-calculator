@@ -60,11 +60,35 @@ double calculate_investment(double buyPrice, int quantity){
 
 }
 
-//Calculate net pnl
-double calculate_net_pnl(double buyPrice, double sellPrice, int quantity, double transactionCost){
-    return ((sellPrice - buyPrice) * quantity) - transactionCost;
+//Calculate selling value
+double calculate_sellingValue(double sellPrice, int quantity){
+    return (sellPrice * quantity);
 }
 
+//Calculate grossPnl
+double calculate_grossPnl(double sellingValue, double investment){
+    return (sellingValue - investment);
+}
+
+//Calculate net pnl
+double calculate_net_pnl(double grossPnl, double transactionCost){
+    return grossPnl- transactionCost;
+}
+
+double calculate_return(double net_pnl, double investment){
+
+    if(!std::isfinite(investment) || investment <= 0){
+        throw std::invalid_argument("Investment must be postive");
+    }
+    return (net_pnl / investment) * 100.00;
+}
+
+double calculate_grossReturn(double grossPnl, double investment){
+    if(!std::isfinite(investment) || investment <= 0){
+        throw std::invalid_argument("Investment must be postive");
+    }
+    return (grossPnl/investment) *100.00;
+}
 int main() {
 
     std::cout<<"==========STOCK PROFIT & LOSS CALCULATOR===================="<<std::endl;
@@ -85,11 +109,11 @@ int main() {
     //2. Financial Calculation
 
     double investment = calculate_investment(buyPrice, quantity);
-    double sellingValue = sellPrice * quantity;
-    double grossProfit = sellingValue - investment;
-    double netProfit = grossProfit - transactionCost;
-    double returnPercentage = (netProfit / investment ) *100.00;
-    double grossReturn = (grossProfit / investment) * 100.00;
+    double sellingValue = calculate_sellingValue(sellPrice, quantity);
+    double grossProfit = calculate_grossPnl(sellingValue, investment);
+    double netProfit = calculate_net_pnl(grossProfit ,transactionCost);
+    double returnPercentage = calculate_return(netProfit, investment);
+    double grossReturn = calculate_grossReturn(grossProfit, investment);
 
     std::cout<<std::fixed<<std::setprecision(2);
 
@@ -109,7 +133,7 @@ int main() {
     if(netProfit > 0) {
         std::cout<<"Profit was made on stock: "<<stockName <<" of "<< netProfit <<std::endl;
     }else if(netProfit < 0){
-        std::cout<<"There is loss on stock: "<<stockName <<" of "<<netProfit<<std::endl;
+        std::cout<<"There is loss on stock: "<<stockName <<" of "<<-netProfit<<std::endl;
     }else{
         std::cout<<"There is no profit/Loss on stock: "<<stockName <<std::endl;
     }
