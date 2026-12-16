@@ -1,29 +1,71 @@
 #include<iostream>
 #include<iomanip>
 #include<string>
+#include<limits>
+#include<cmath>
+
+//Read positive stock price
+double read_pos_price(const std::string& message){
+    double value{};
+
+    while(true){
+        std::cout<<message;
+        if(std::cin>>value && std::isfinite(value) && value>0){
+            return value;
+        }
+        std::cout<<"Invalid Input! Enter positive amount."<<std::endl;
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+    }
+}
+
+// Read non-negative transaction cost
+double read_nneg_cost(const std::string& message){
+    double value{};
+
+    while(true){
+        std::cout<<message;
+        if(std::cin>>value && std::isfinite(value) && value >= 0){
+            return value;
+        }
+        std::cout<<"Invalid Input! Enter non-negative cost. "<<std::endl;
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+    }
+}
+
+//Read positive number of shares
+int read_pos_share(const std::string& message){
+   int value{};
+   
+   while(true){
+    std::cout<<message;
+    if(std::cin>>value && value >0){
+        return value;
+    }
+    std::cout<<"Invalid Input! Enter positive no of shares."<<std::endl;
+    std::cin.clear();
+    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+   }
+}
+
 
 int main() {
 
-    double buyPrice;
-    double sellPrice;
-    int quantity;
-    double transactionCost;
+    std::cout<<"==========STOCK PROFIT & LOSS CALCULATOR===================="<<std::endl;
+
+    //1. Get validation input
+
+    double buyPrice = read_pos_price("Enter the buy Price: ");
+    double sellPrice = read_pos_price("Enter the sell Price: ");
+    int quantity = read_pos_share("Enter the qunatity: ");
+    double transactionCost = read_nneg_cost("Enter the transaction cost: ");
     std::string stockName;
 
-    std::cout<<"Enter the buy Price: ";
-    std::cin>>buyPrice;
-
-    std::cout<<"Enter the sell Price: ";
-    std::cin>>sellPrice;
-
-    std::cout<<"Enter the qunatity: ";
-    std::cin>>quantity;
-
-    std::cout<<"Enter the transaction cost: ";
-    std::cin>>transactionCost;
-    
     std::cout<<"Enter the stock name: ";
     std::cin>>stockName;
+
+    //2. Financial Calculation
 
     double investment = buyPrice * quantity;
     double sellingValue = sellPrice * quantity;
@@ -33,6 +75,8 @@ int main() {
     double grossReturn = (grossProfit / investment) * 100.00;
 
     std::cout<<std::fixed<<std::setprecision(2);
+
+    //3. Display Results
 
     std::cout<<"\n===========STOCK REPORT==========="<<std::endl;
 
