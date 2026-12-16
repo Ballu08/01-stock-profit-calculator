@@ -57,13 +57,13 @@ int read_pos_share(const std::string& message){
 }
 
 //Calculate Investment
-double calculate_investment(StockTrade& trade){
+double calculate_investment(const StockTrade& trade){
     return (trade.buyPrice * trade.quantity);
 
 }
 
 //Calculate selling value
-double calculate_sellingValue(StockTrade& trade){
+double calculate_sellingValue(const StockTrade& trade){
     return (trade.sellPrice * trade.quantity);
 }
 
@@ -72,7 +72,7 @@ double calculate_sellingValue(StockTrade& trade){
 //     return (sellingValue - investment);
 // }
 
-double calculate_grossPnl(StockTrade& trade){
+double calculate_grossPnl(const StockTrade& trade){
     double sellingValue = calculate_sellingValue(trade);
     double investment =calculate_investment(trade);
     return sellingValue - investment;
@@ -80,14 +80,14 @@ double calculate_grossPnl(StockTrade& trade){
 }
 
 //Calculate net pnl
-double calculate_net_pnl(StockTrade& trade){
+double calculate_net_pnl(const StockTrade& trade){
     double grossPnl = calculate_grossPnl(trade);
     return grossPnl- trade.transactionCost;
 }
 
 
 
-double calculate_return(StockTrade& trade){
+double calculate_return(const StockTrade& trade){
     double net_pnl = calculate_net_pnl(trade);
     double investment = calculate_investment(trade);
     if(!std::isfinite(investment) || investment <= 0){
@@ -96,7 +96,7 @@ double calculate_return(StockTrade& trade){
     return (net_pnl / investment) * 100.00;
 }
 
-double calculate_grossReturn(StockTrade& trade){
+double calculate_grossReturn(const StockTrade& trade){
     double investment = calculate_investment(trade);
     double grossPnl = calculate_grossPnl(trade);
 
@@ -114,7 +114,7 @@ bool is_profitable(double netPnl){
     }
 }
 
-double calculate_transactioncost_per(StockTrade& trade){
+double calculate_transactioncost_per(const StockTrade& trade){
     double investment = calculate_investment(trade);
     return (trade.transactionCost / investment) * 100.00;
 }
