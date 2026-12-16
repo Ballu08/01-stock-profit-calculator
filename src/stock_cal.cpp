@@ -57,35 +57,49 @@ int read_pos_share(const std::string& message){
 }
 
 //Calculate Investment
-double calculate_investment(double buyPrice, int quantity){
-    return (buyPrice * quantity);
+double calculate_investment(StockTrade& trade){
+    return (trade.buyPrice * trade.quantity);
 
 }
 
 //Calculate selling value
-double calculate_sellingValue(double sellPrice, int quantity){
-    return (sellPrice * quantity);
+double calculate_sellingValue(StockTrade& trade){
+    return (trade.sellPrice * trade.quantity);
 }
 
 //Calculate grossPnl
-double calculate_grossPnl(double sellingValue, double investment){
-    return (sellingValue - investment);
+// double calculate_grossPnl(double sellingValue, double investment){
+//     return (sellingValue - investment);
+// }
+
+double calculate_grossPnl(StockTrade& trade){
+    double sellingValue = calculate_sellingValue(trade);
+    double investment =calculate_investment(trade);
+    return sellingValue - investment;
+    
 }
 
 //Calculate net pnl
-double calculate_net_pnl(double grossPnl, double transactionCost){
-    return grossPnl- transactionCost;
+double calculate_net_pnl(StockTrade& trade){
+    double grossPnl = calculate_grossPnl(trade);
+    return grossPnl- trade.transactionCost;
 }
 
-double calculate_return(double net_pnl, double investment){
 
+
+double calculate_return(StockTrade& trade){
+    double net_pnl = calculate_net_pnl(trade);
+    double investment = calculate_investment(trade);
     if(!std::isfinite(investment) || investment <= 0){
         throw std::invalid_argument("Investment must be postive");
     }
     return (net_pnl / investment) * 100.00;
 }
 
-double calculate_grossReturn(double grossPnl, double investment){
+double calculate_grossReturn(StockTrade& trade){
+    double investment = calculate_investment(trade);
+    double grossPnl = calculate_grossPnl(trade);
+
     if(!std::isfinite(investment) || investment <= 0){
         throw std::invalid_argument("Investment must be postive");
     }
@@ -100,6 +114,7 @@ bool is_profitable(double netPnl){
     }
 }
 
-double calculate_transactioncost_per(double transactioncost, double investment){
-    return (transactioncost / investment) * 100.00;
+double calculate_transactioncost_per(StockTrade& trade){
+    double investment = calculate_investment(trade);
+    return (trade.transactionCost / investment) * 100.00;
 }
