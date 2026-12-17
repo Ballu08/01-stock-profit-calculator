@@ -1,6 +1,7 @@
 #ifndef STOCK_CALCULATOR
 #define STOCK_CALCULATOR
 #include<string>
+#include<vector>
 
 
 //financial data model
@@ -29,5 +30,13 @@ double calculate_return(const StockTrade& trade);
 double calculate_grossReturn(const StockTrade& trade);
 bool is_profitable(double netPnl);
 double calculate_transactioncost_per(const StockTrade& trade);
+double calculate_total_investment(const std::vector<StockTrade>& trades);
+double calculate_total_pnl(const std::vector<StockTrade>& trades);
+double calculate_porfolio_return(const std::vector<StockTrade>& trades);
+int best_index(const std::vector<StockTrade>& trades);
+int worst_index(const std::vector<StockTrade>& trades);
+bool find_stock(std::vector<StockTrade>& trades, std::string stockName);
+double bestByPer(const std::vector<StockTrade>& trades);
+double worstByPer(const std::vector<StockTrade>& trades);
 
 #endif
