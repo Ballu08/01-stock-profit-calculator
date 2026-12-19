@@ -5,6 +5,7 @@
 #include<limits>
 #include<cmath>
 #include<vector>
+#include<algorithm>
 
 
 //valid price check
@@ -57,15 +58,98 @@ int read_pos_share(const std::string& message){
    }
 }
 
+void Portfolio::add_trade(const StockTrade& trade){
+    if(contain_stock(trade.get_stock_name())){
+        throw std::invalid_argument("Stock already exists in portfolio!");
+    }
+    trades.push_back(trade);
+}
+
+//number of trade
+std::size_t Portfolio::size() const{
+    return trades.size();
+};
+
+//Portfolio calculation
+double Portfolio::total_investment() const{
+    return calculate_total_investment(trades);
+};
+
+double Portfolio::total_pnl() const{
+    return calculate_total_pnl(trades);
+};
+
+double Portfolio::portfolio_return() const{
+    return calculate_portfolio_return(trades);
+};
+
+bool Portfolio::contain_stock(const std::string& stockName) const{
+    for(const StockTrade& trade: trades){
+        if(trade.get_stock_name() == stockName){
+            return true;
+        }
+    }
+    return false;  
+};
+
+const std::vector<StockTrade>& Portfolio::get_trade() const{
+    return trades;
+};
+
+std::size_t Portfolio::best_return_index() const{
+    if(trades.empty()){
+        throw std::runtime_error("Portfolio is empty!");
+    }
+    std::size_t best =0;
+
+    for(std::size_t i=1; i <trades.size(); ++i){
+        if(calculate_return(trades[i]) > calculate_return(trades[best])){
+            best =i;
+        }
+
+    }
+    return best;
+};
+
+std::size_t Portfolio::worst_return_index() const{
+    if(trades.empty()){
+        throw std::runtime_error("Portfolio is empty!");
+    }
+    std::size_t worst = 0;
+    for(std::size_t i=1; i <trades.size(); ++i){
+        if(calculate_return(trades[i])< calculate_return(trades[worst])){
+            worst = i;
+        }
+    }
+    return worst;
+};
+
+void Portfolio::sort_by_return() {
+    ::sort_by_return(trades);
+}
+
+const StockTrade& Portfolio::get_trade(std::size_t index) const{
+    if(index > trades.size()){
+        throw std::invalid_argument("Index out of range!");
+    }
+    return trades[index];
+}
+
+void Portfolio::display_portfolio() const{
+    for(const StockTrade& trade: trades){
+        std::cout<<trade.get_stock_name() <<" | Return: "<<calculate_return(trade)<<"\n";
+    }
+}
+
 //Calculate Investment
 double calculate_investment(const StockTrade& trade){
-    return (trade.buyPrice * trade.quantity);
+    return (trade.get_buy_price() * trade.get_quantity());
 
 }
 
 //Calculate selling value
 double calculate_sellingValue(const StockTrade& trade){
-    return (trade.sellPrice * trade.quantity);
+    return (trade.get_sell_price() * trade.get_quantity());
 }
 
 //Calculate grossPnl
@@ -83,7 +167,7 @@ double calculate_grossPnl(const StockTrade& trade){
 //Calculate net pnl
 double calculate_net_pnl(const StockTrade& trade){
     double grossPnl = calculate_grossPnl(trade);
-    return grossPnl- trade.transactionCost;
+    return grossPnl- trade.get_transaction_cost();
 }
 
 
@@ -108,16 +192,16 @@ double calculate_grossReturn(const StockTrade& trade){
 }
 
 bool is_profitable(double netPnl){
-    if(netPnl > 0){
-       return true;
-    }else{
-        return false;
-    }
+    return netPnl > 0; 
 }
 
 double calculate_transactioncost_per(const StockTrade& trade){
     double investment = calculate_investment(trade);
-    return (trade.transactionCost / investment) * 100.00;
+
+    if(!std::isfinite(investment) || investment <= 0){
+        throw std::invalid_argument("Investment must be positive!");
+    }
+    return (trade.get_transaction_cost() / investment) * 100.00;
 }
 
 double calculate_total_investment(const std::vector<StockTrade>& trades){
@@ -138,73 +222,37 @@ double calculate_total_pnl(const std::vector<StockTrade>& trades){
     return totalPnl;
 }
 
-double calculate_porfolio_return(const std::vector<StockTrade>& trades){
-    return (calculate_total_pnl(trades) / calculate_total_investment(trades))* 100.00;
+double calculate_portfolio_return(const std::vector<StockTrade>& trades){
+
+    double investment = calculate_total_investment(trades);
+    if(!std::isfinite(investment) || investment <= 0){
+        throw std::invalid_argument("Invalid investment!");
+    }
+
+    return (calculate_total_pnl(trades) / investment)* 100.00;
 }
 
-int best_index(const std::vector<StockTrade>& trades){
-    int best_idx = 0;
-    for(std::size_t i=0 ; i<trades.size() ; ++i){
-        double pnl = calculate_net_pnl(trades[i]);
-        if(pnl > calculate_net_pnl(trades[best_idx])){
-            best_idx = i;
-        }
-    }
-
-    return best_idx;
+void sort_by_return(std::vector<StockTrade>& trades){
+    std::sort(trades.begin(), 
+            trades.end(),  
+            [](const StockTrade& a, const StockTrade& b){ 
+                return calculate_return(a)> calculate_return(b);});
 }
 
-int worst_index(const std::vector<StockTrade>& trades){
-    int worst_idx = 0;
-    for(std::size_t i=0 ; i<trades.size() ; ++i){
-        double pnl = calculate_net_pnl(trades[i]);
-        if(pnl < calculate_net_pnl(trades[worst_idx])){
-            worst_idx = i;
-        }
-    }
-
-    return worst_idx; 
+std::size_t count_profitable_trades(const std::vector<StockTrade>& trades){
+    return std::count_if(trades.begin(), trades.end(), [](const StockTrade& trades){
+        return calculate_return(trades) > 0;
+    });
 }
 
-bool find_stock(std::vector<StockTrade>& trades, std::string stockName){
-    for(StockTrade& trade:trades){
-        if(trade.stockName == stockName){
-            return true;
-        }
-    }
-    return false;
+std::size_t count_loss_trades(const std::vector<StockTrade>& trades){
+    return std::count_if(trades.begin(), trades.end(), [](const StockTrade& trades){
+        return calculate_return(trades) < 0;
+    });
 }
 
-double bestByPer(const std::vector<StockTrade>& trades){
-    if(trades.empty()){
-        throw std::invalid_argument("Portfolio is empty");
-    }
-
-    int best_idx = 0;
-    for(std::size_t i=0 ; i< trades.size(); ++i){
-        double current_return = calculate_return(trades[i]);
-        double best_return = calculate_return(trades[best_idx]);
-        if(current_return > best_return){
-            best_idx = i;
-        }
-        
-    }
-    return best_idx;
-}
-
-double worstByPer(const std::vector<StockTrade>& trades){
-   if(trades.empty()){
-        throw std::invalid_argument("Portfolio is empty");
-    }
-
-    int worst_idx = 0;
-    for(std::size_t i=0 ; i< trades.size(); ++i){
-        double current_return = calculate_return(trades[i]);
-        double worst_return = calculate_return(trades[worst_idx]);
-        if(current_return < worst_return){
-            worst_idx = i;
-        }
-        
-    }
-    return worst_idx;
+std::size_t count_high_return_trades(const std::vector<StockTrade>& trades, double threshold){
+    return std::count_if(trades.begin(), trades.end(), [&threshold](const StockTrade& trades){
+        return calculate_return(trades) > threshold;
+    });
 }
